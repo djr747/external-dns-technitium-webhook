@@ -22,7 +22,7 @@ jobs:
       base-image-digest: ${{ steps.base-digest.outputs.digest }}
     steps:
       - name: Log in to Docker Hardened Images registry
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: dhi.io
           username: ${{ secrets.DOCKER_HUB_RO_USER }}
@@ -74,14 +74,14 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to Container Registry
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Log in to Docker Hardened Images registry
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: dhi.io
           username: ${{ secrets.DOCKER_HUB_RO_USER }}
@@ -203,24 +203,36 @@ jobs:
           echo "image=$IMAGE_TO_TEST" >> "$GITHUB_OUTPUT"
 
       - name: Scan tested candidate with Snyk (amd64)
+        if: steps.reports.outputs.patch-required == 'true'
         uses: snyk/actions/docker@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
-          image: ${{ steps.patched-image.outputs.image || steps.candidate-image.outputs.image }}
+          image: ${{ steps.patched-image.outputs.image }}
           command: test
           args: --platform=linux/amd64 --sarif-file-output=snyk-final-amd64.sarif --json-file-output=snyk-final-amd64.json
 
       - name: Scan tested candidate with Snyk (arm64)
+        if: steps.reports.outputs.patch-required == 'true'
         uses: snyk/actions/docker@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
-          image: ${{ steps.patched-image.outputs.image || steps.candidate-image.outputs.image }}
+          image: ${{ steps.patched-image.outputs.image }}
           command: test
           args: --platform=linux/arm64 --sarif-file-output=snyk-final-arm64.sarif --json-file-output=snyk-final-arm64.json
+
+      - name: Reuse scan reports for the unmodified candidate
+        if: steps.reports.outputs.patch-required == 'false'
+        run: |
+          for ARCH in amd64 arm64; do
+            cp "snyk-$ARCH.json" "snyk-final-$ARCH.json"
+            if [ -s "snyk-$ARCH.sarif" ]; then
+              cp "snyk-$ARCH.sarif" "snyk-final-$ARCH.sarif"
+            fi
+          done
 
       - name: Normalize Snyk SARIF reports
         if: always()
@@ -228,38 +240,6 @@ jobs:
           python3 scripts/normalize_sarif.py
           snyk-amd64.sarif snyk-arm64.sarif
           snyk-final-amd64.sarif snyk-final-arm64.sarif
-
-      - name: Upload candidate Snyk SARIF (amd64)
-        if: always() && hashFiles('snyk-amd64.sarif') != ''
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
-        continue-on-error: true
-        with:
-          sarif_file: snyk-amd64.sarif
-          category: rebuild-candidate-amd64
-
-      - name: Upload candidate Snyk SARIF (arm64)
-        if: always() && hashFiles('snyk-arm64.sarif') != ''
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
-        continue-on-error: true
-        with:
-          sarif_file: snyk-arm64.sarif
-          category: rebuild-candidate-arm64
-
-      - name: Upload final Snyk SARIF (amd64)
-        if: always() && hashFiles('snyk-final-amd64.sarif') != ''
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
-        continue-on-error: true
-        with:
-          sarif_file: snyk-final-amd64.sarif
-          category: rebuild-final-amd64
-
-      - name: Upload final Snyk SARIF (arm64)
-        if: always() && hashFiles('snyk-final-arm64.sarif') != ''
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
-        continue-on-error: true
-        with:
-          sarif_file: snyk-final-arm64.sarif
-          category: rebuild-final-arm64
 
       - name: Enforce final Snyk fixable high/critical gate
         id: vuln-check
@@ -272,7 +252,7 @@ jobs:
               exit 1
             fi
           done
-          FIX='(((.fixedIn // []) | length) > 0) or ((.fixInfo.name // "") != "") or ((.fixInfo.version // "") != "") or (.isPatchable // false) or (.isUpgradable // false)'
+          FIX='(((.fixedIn // []) | length) > 0) or ((.fixInfo.name // "") != "") or ((.fixInfo.version // "") != "") or (((.patches // []) | length) > 0) or (.isPatchable // false) or (.isUpgradable // false)'
           SEVERITY='(((.severity // "") | ascii_downcase) == "high") or (((.severity // "") | ascii_downcase) == "critical")'
           CRITICAL=$(jq '[.. | .vulnerabilities? // [] | .[]? | select((.severity // "" | ascii_downcase) == "critical")] | unique_by(.id) | length' snyk-final-amd64.json)
           CRITICAL_ARM64=$(jq '[.. | .vulnerabilities? // [] | .[]? | select((.severity // "" | ascii_downcase) == "critical")] | unique_by(.id) | length' snyk-final-arm64.json)
@@ -301,7 +281,7 @@ jobs:
           docker tag "$IMAGE_TO_TEST" external-dns-technitium-webhook:security-rebuild
 
       - name: Set up Kind cluster
-        uses: helm/kind-action@06c1ae10762d3b9c1644e7fe69596ae519e015a2 # v1.15.0
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
           version: v0.33.0
           cluster_name: security-rebuild
@@ -328,7 +308,7 @@ jobs:
 
       - name: Generate SBOM for tested image
         id: sbom
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: ${{ steps.patched-image.outputs.image || steps.candidate-image.outputs.image }}
           format: spdx-json
@@ -358,6 +338,7 @@ jobs:
           push-to-registry: true
 
       - name: Promote tested image tags
+        id: promote
         if: github.ref == 'refs/heads/main'
         env:
           IMAGE_TO_TEST: ${{ steps.patched-image.outputs.image || steps.candidate-image.outputs.image }}
@@ -368,6 +349,42 @@ jobs:
             docker buildx imagetools create --tag "$IMAGE:$tag" "$IMAGE_TO_TEST"
           done
           echo "Promoted tested image: $IMAGE_TO_TEST"
+
+      - name: Combine Snyk findings across architectures
+        run: |
+          # Keep the existing GitHub analysis category for this image.
+          jq -es --arg image "$REGISTRY/$IMAGE_NAME" '
+            def valid_report:
+              .version == "2.1.0" and (.runs | type == "array" and length > 0)
+              and all(.runs[]; .tool.driver.name == "Snyk Container"
+                and (.tool.driver.rules | type == "array") and (.results | type == "array"));
+
+            def finding_key:
+              [.ruleId, .message.text, ([.locations[]?.physicalLocation
+                | [((.artifactLocation.uri // "")
+                  | if startswith($image + "@") then sub("@sha256[:_][0-9a-f]{64}"; "") else . end), .region]
+              ] | sort)];
+
+            if length != 2 or any(.[]; valid_report | not) or .[0]."$schema" != .[1]."$schema"
+            then error("Expected two compatible Snyk Container SARIF reports") else . end
+            | [.[].runs[]] as $runs
+            | .[0]
+            | .runs = [($runs[0]
+              | .automationDetails = {id: ("Snyk/Container/docker-image|" + $image + "/0/")}
+              | .tool.driver.rules = ([$runs[].tool.driver.rules[]] | unique_by(.id))
+              | .results = ([$runs[].results[] | del(.ruleIndex, .rule.index)] | unique_by(finding_key)))]
+            | .runs[0] as $combined
+            | if all($combined.results[]; .ruleId as $id |
+                ($id | type == "string" and length > 0) and any($combined.tool.driver.rules[]; .id == $id))
+              then . else error("Combined SARIF has a finding without a matching rule") end
+          ' snyk-final-amd64.sarif snyk-final-arm64.sarif > snyk-promoted.sarif
+
+      - name: Upload tested image Snyk SARIF
+        if: (github.ref == 'refs/heads/develop' || steps.promote.outcome == 'success') && hashFiles('snyk-promoted.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        continue-on-error: true
+        with:
+          sarif_file: snyk-promoted.sarif
 
       - name: Create issue if critical findings remain
         if: >-

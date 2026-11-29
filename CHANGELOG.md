@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v2.0.2] - 2026-11-29
+
+### Changed
+
+- Consolidated runtime and development dependency bumps with a regenerated
+  `pylock.toml`: fastapi 0.165.0, uvicorn 0.55.0, httpx2 2.16.2,
+  pydantic 2.14.4, pydantic-settings 2.16.3, kubernetes 37.0.3,
+  pytest-asyncio 1.5.0, coverage 7.17.5, tox 4.67.17, ruff 0.17.6.
+- Dependabot now routes GitHub Actions updates to `develop` (previously
+  `main` only) and groups `httpx2` into the app-dependencies updates.
+- Workflow action pins synced to latest tags: codeql-action 4.39.5
+  (unified across workflows), sonarqube-scan-action 8.5.1,
+  login-action 4.8.0, kind-action 1.15.2, action-gh-release 3.0.4,
+  setup-uv 10.4.0, sbom-action 0.24.4.
+
 ## [v2.0.1] - 2026-11-16
 
 ### Changed
