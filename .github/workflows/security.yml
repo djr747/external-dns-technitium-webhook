@@ -475,7 +475,7 @@ jobs:
 # Rationale: Latest v7.4.2 SHA pin; the rule mistakes an immutable commit for a mutable tag.
 # Expires/review: 2026-12-19
 # Compensating control: verified immutable 40-character SHA pin
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2  # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.2  # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
         id: grype
         with:
           sbom: sbom.spdx.json
