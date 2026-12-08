@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v2.0.3] - 2026-12-08
+
+### Changed
+
+- Bumped `httpx2` from 2.16.2 to 2.18.1 with a regenerated `pylock.toml`,
+  resolving three Snyk findings: SNYK-PYTHON-HTTPX2-23745904 (CVE-2026-142020,
+  HIGH, improper handling of highly compressed data / data amplification),
+  SNYK-PYTHON-HTTPX2-23745906 (MEDIUM, insufficiently protected credentials),
+  and SNYK-PYTHON-HTTPX2-23745948 (MEDIUM, inefficient algorithmic complexity).
+  SNYK-PYTHON-HTTPX2-23745956 (HIGH, allocation of resources without limits)
+  has no fixed release upstream and remains open.
+
 ## [v2.0.2] - 2026-11-29
 
 ### Changed
