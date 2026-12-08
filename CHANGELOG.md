@@ -22,6 +22,12 @@ All notable changes to this project will be documented in this file.
   4.67.17 to 4.67.21.
 - CI/release action pins: `astral-sh/setup-uv` from v10.4.0 to v10.4.2 and
   `softprops/action-gh-release` from v3.0.4 to v3.0.5.
+- Security gate: raised the Snyk dependency gate `--severity-threshold` from
+  medium to high (authorized 2026-12-08, review 2026-03-08) because
+  SNYK-PYTHON-PYYAML-23352466 (MEDIUM) has no fixed upstream release and the
+  production package parses no YAML (tests only, `safe_load` on repository
+  files). HIGH and above findings still fail the gate; the container scan
+  stays at threshold low and CodeQL/dependency scans are unchanged.
 
 ## [v2.0.2] - 2026-11-29
 
