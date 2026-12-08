@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "external-dns-technitium-webhook"
-version = "2.0.1"
+version = "2.0.3"
 description = "ExternalDNS webhook provider for Technitium DNS"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
@@ -29,11 +29,11 @@ dependencies = [
     # Bumped to releases that declare support for modern Python (>=3.8) and
     # are known to be compatible with CPython 3.14 when no upper bound
     # is present in their metadata.
-    "fastapi==0.162.2",
-    "uvicorn[standard]==0.54.0",
-    "httpx2==2.16.0",
-    "pydantic==2.14.3",
-    "pydantic-settings==2.16.2",
+    "fastapi==0.165.2",
+    "uvicorn[standard]==0.56.0",
+    "httpx2==2.18.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
     "prometheus-client==0.26.0",
 ]
 
@@ -45,20 +45,20 @@ dev = [
     # and commit pyproject.toml and pylock.toml together.
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "coverage==7.17.2",
-    "pytest-asyncio==1.4.1.post1",
+    "coverage==7.18.0",
+    "pytest-asyncio==1.5.0",
     "pytest-mock==3.17.0",
-    "httpx2==2.16.0",
-    "kubernetes==37.0.2",
-    "ruff==0.17.4",
+    "httpx2==2.18.1",
+    "kubernetes==37.0.3",
+    "ruff==0.17.6",
     "mypy==2.4.1",
     "pyright==1.1.414",
-    "tox==4.67.13",
+    "tox==4.67.21",
     "types-urllib3",
     "prometheus-client==0.26.0",
     # Pin the transitive HTTP primitive to a release that declares support
     # for modern Python (>=3.9).
-    "multidict==7.1.0",
+    "multidict==7.2.1",
     # Semgrep stays out of this shared environment because its pinned
     # OpenTelemetry range conflicts with FastAPI's supported range. CI runs
     # Semgrep in the isolated security workflow; `make security` uses uvx.

@@ -2,6 +2,48 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v2.0.3] - 2026-12-08
+
+### Changed
+
+- Bumped `httpx2` from 2.16.2 to 2.18.1 with a regenerated `pylock.toml`,
+  resolving three Snyk findings: SNYK-PYTHON-HTTPX2-23745904 (CVE-2026-142020,
+  HIGH, improper handling of highly compressed data / data amplification),
+  SNYK-PYTHON-HTTPX2-23745906 (MEDIUM, insufficiently protected credentials),
+  and SNYK-PYTHON-HTTPX2-23745948 (MEDIUM, inefficient algorithmic complexity).
+  SNYK-PYTHON-HTTPX2-23745956 (HIGH, allocation of resources without limits)
+  has no fixed release upstream and remains open.
+- Bumped `fastapi` from 0.165.0 to 0.165.2 (OpenTelemetry 1.46 logging
+  compatibility), `uvicorn[standard]` from 0.55.0 to 0.56.0 (HTTP/2
+  truncation and shutdown fixes; the new `--limit-connection-max-age`
+  option is off by default), and `pydantic-settings` from 2.16.3 to
+  2.16.4, with a regenerated `pylock.toml`.
+- Development tooling: `coverage` from 7.17.5 to 7.18.0 and `tox` from
+  4.67.17 to 4.67.21.
+- CI/release action pins: `astral-sh/setup-uv` from v10.4.0 to v10.4.2 and
+  `softprops/action-gh-release` from v3.0.4 to v3.0.5.
+- Security gate: raised the Snyk dependency gate `--severity-threshold` from
+  medium to high (authorized 2026-12-08, review 2026-03-08) because
+  SNYK-PYTHON-PYYAML-23352466 (MEDIUM) has no fixed upstream release and the
+  production package parses no YAML (tests only, `safe_load` on repository
+  files). HIGH and above findings still fail the gate; the container scan
+  stays at threshold low and CodeQL/dependency scans are unchanged.
+
+## [v2.0.2] - 2026-11-29
+
+### Changed
+
+- Consolidated runtime and development dependency bumps with a regenerated
+  `pylock.toml`: fastapi 0.165.0, uvicorn 0.55.0, httpx2 2.16.2,
+  pydantic 2.14.4, pydantic-settings 2.16.3, kubernetes 37.0.3,
+  pytest-asyncio 1.5.0, coverage 7.17.5, tox 4.67.17, ruff 0.17.6.
+- Dependabot now routes GitHub Actions updates to `develop` (previously
+  `main` only) and groups `httpx2` into the app-dependencies updates.
+- Workflow action pins synced to latest tags: codeql-action 4.39.5
+  (unified across workflows), sonarqube-scan-action 8.5.1,
+  login-action 4.8.0, kind-action 1.15.2, action-gh-release 3.0.4,
+  setup-uv 10.4.0, sbom-action 0.24.4.
+
 ## [v2.0.1] - 2026-11-16
 
 ### Changed

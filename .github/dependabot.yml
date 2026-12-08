@@ -22,6 +22,7 @@ updates:
           - "fastapi"
           - "uvicorn"
           - "httpx"
+          - "httpx2"
           - "pydantic*"
         update-types:
           - "minor"
@@ -57,6 +58,24 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci"
+
+  # GitHub Actions workflows (weekly) - also target develop so the
+  # development branch receives action bumps for testing before release
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
       day: "wednesday"
