@@ -13,6 +13,15 @@ All notable changes to this project will be documented in this file.
   and SNYK-PYTHON-HTTPX2-23745948 (MEDIUM, inefficient algorithmic complexity).
   SNYK-PYTHON-HTTPX2-23745956 (HIGH, allocation of resources without limits)
   has no fixed release upstream and remains open.
+- Bumped `fastapi` from 0.165.0 to 0.165.2 (OpenTelemetry 1.46 logging
+  compatibility), `uvicorn[standard]` from 0.55.0 to 0.56.0 (HTTP/2
+  truncation and shutdown fixes; the new `--limit-connection-max-age`
+  option is off by default), and `pydantic-settings` from 2.16.3 to
+  2.16.4, with a regenerated `pylock.toml`.
+- Development tooling: `coverage` from 7.17.5 to 7.18.0 and `tox` from
+  4.67.17 to 4.67.21.
+- CI/release action pins: `astral-sh/setup-uv` from v10.4.0 to v10.4.2 and
+  `softprops/action-gh-release` from v3.0.4 to v3.0.5.
 
 ## [v2.0.2] - 2026-11-29
 
