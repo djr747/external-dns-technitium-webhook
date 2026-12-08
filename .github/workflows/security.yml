@@ -330,15 +330,7 @@ jobs:
       - name: Set up Snyk CLI
         uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
 
-      # Gate exception authorized 2026-12-08, review by 2026-03-08:
-      # threshold raised medium -> high. Rationale: SNYK-PYTHON-PYYAML-23352466
-      # (MEDIUM, Inefficient Algorithmic Complexity) has no fixed release
-      # (pyyaml 6.0.4 is the latest) and the production package parses no YAML
-      # - the only usage is tests/unit/test_tls_integration_configuration.py
-      # safe_load on repository-owned files. HIGH+ findings (fixed or not)
-      # still fail this gate; the container scan stays at threshold=low and
-      # CodeQL/dependency scans are unchanged. The issue remains visible on
-      # the Snyk dashboard and in `snyk monitor` results on main.
+      # Security gate: HIGH and above findings fail the job.
       - name: Run Snyk to check for vulnerabilities
         run: snyk test --file=snyk-requirements.txt --package-manager=pip --severity-threshold=high --sarif-file-output=snyk-code.sarif
         env:
