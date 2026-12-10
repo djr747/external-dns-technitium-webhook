@@ -213,6 +213,17 @@ def test_scheduled_rebuild_is_limited_to_main_or_manual_develop() -> None:
     assert workflow.count(allowed_branches) == 2
 
 
+def test_release_readiness_job_validates_inputs_on_pull_requests() -> None:
+    release = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+    assert "  release-readiness:\n" in release
+    assert "if: github.event_name == 'pull_request' && github.base_ref == 'main'" in release
+    assert "::error::pyproject.toml version" in release
+    assert "::error::CHANGELOG.md has no unique, non-empty section" in release
+    assert "::error::tag v" in release
+    # the release pipeline itself must not run on pull_request events
+    assert "if: github.event_name != 'pull_request'" in release
+
+
 def test_release_snyk_gate_has_no_zlib_exception() -> None:
     release = RELEASE_WORKFLOW.read_text(encoding="utf-8")
     assert "SNYK-WOLFILATEST-ZLIB-19698962" not in release
