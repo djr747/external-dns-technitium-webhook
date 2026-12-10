@@ -14,9 +14,11 @@ on:
         type: string
 
 jobs:
+
   check-version-changed:
     name: Check if Version Changed
     runs-on: ubuntu-26.04
+    if: github.event_name != 'pull_request'
     permissions:
       contents: read
     outputs:
@@ -296,7 +298,8 @@ jobs:
         with:
           image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
           command: test
-          args: --sarif-file-output=snyk-release-scan.sarif --json-file-output=snyk-release-report.json
+          # --org pins the scan to the djr747 Snyk org (mirrors security.yml).
+          args: --org=djr747 --sarif-file-output=snyk-release-scan.sarif --json-file-output=snyk-release-report.json
 
       - name: Normalize Snyk SARIF
         if: always()

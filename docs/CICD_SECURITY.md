@@ -6,7 +6,7 @@ This project implements enterprise-grade CI/CD pipelines with comprehensive secu
 
 | Workflow | File | Triggers | Purpose |
 | ---------- | ------ | ---------- | --------- |
-| CI | `.github/workflows/ci.yml` | Push to any branch without an open PR; PR to any branch | Lints (Ruff), type-checks (mypy, pyright), runs tests with coverage validation (95% minimum), uploads coverage to Codecov, builds multi-arch Docker images for commit, validates `pylock.toml` is in sync with `pyproject.toml` |
+| CI | `.github/workflows/ci.yml` | Push to any branch without an open PR; PR to any branch | Lints (Ruff), type-checks (mypy, pyright), runs tests with coverage validation (95% minimum), uploads coverage to Codecov, builds multi-arch Docker images for commit, validates `pylock.toml` is in sync with `pyproject.toml`, and validates release inputs on pull requests targeting `main` that change the version |
 | Security Scanning | `.github/workflows/security.yml` | Daily at midnight UTC, PRs, pushes to non-`main` branches without an open PR, and manual | Checks Python code and dependencies, and gates PR images |
 | Scheduled Security Rebuild | `.github/workflows/scheduled-rebuild.yml` | Daily at 02:00 UTC on `main`; manual on `main` or `develop` | Builds and scans an isolated multi-architecture candidate, uses Copa to apply available Debian package updates, and rescans if Copa patches the image. The Kind integration suite runs before promotion of mutable tags on `main`. |
 | Release | `.github/workflows/release.yml` | Push to `main` that changes `pyproject.toml`; manual | Validates the requested version, creates the Git tag and GitHub release, builds multi-platform Docker images, publishes to GHCR, generates an SBOM, and signs the image |

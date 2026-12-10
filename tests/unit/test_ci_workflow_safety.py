@@ -45,7 +45,8 @@ def test_snyk_python_scan_uses_the_committed_lock_with_supported_cli() -> None:
     assert "uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04" in workflow
     assert "scripts/pylock_to_requirements.py pylock.toml snyk-requirements.txt" in workflow
     assert "python -m pip install --only-binary=:all: -r snyk-requirements.txt" in workflow
-    assert "snyk test --file=snyk-requirements.txt --package-manager=pip" in workflow
+    assert "snyk test --org=djr747 --file=snyk-requirements.txt --package-manager=pip" in workflow
+    assert "--remote-repo-url=${{ github.server_url }}/${{ github.repository }}" in workflow
     assert "uses: snyk/actions/python@" not in workflow
 
 
@@ -210,6 +211,30 @@ def test_scheduled_rebuild_is_limited_to_main_or_manual_develop() -> None:
     allowed_branches = "github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop')"
 
     assert workflow.count(allowed_branches) == 2
+
+
+def test_release_readiness_job_validates_version_bump_pull_requests() -> None:
+    ci = WORKFLOW.read_text(encoding="utf-8")
+    assert "  release-readiness:\n" in ci
+    assert "if: github.event_name == 'pull_request' && github.base_ref == 'main'" in ci
+    # Only pull requests that change the version are release candidates; on
+    # main the current version's tag already exists, so validating every pull
+    # request would fail all of them.
+    assert "BASE_REF: ${{ github.base_ref }}" in ci
+    assert 'git fetch --no-tags --quiet origin "$BASE_REF"' in ci
+    assert "BASE_VERSION" in ci
+    assert "not a release pull request, skipping release validation" in ci
+    assert "::error::pyproject.toml version" in ci
+    assert "::error::CHANGELOG.md has no unique, non-empty section" in ci
+    assert "::error::tag v" in ci
+
+
+def test_release_workflow_is_release_only_and_never_runs_on_pull_requests() -> None:
+    release = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+    assert "pull_request:" not in release
+    assert "  release-readiness:\n" not in release
+    # the release pipeline itself must not run on pull_request events
+    assert "if: github.event_name != 'pull_request'" in release
 
 
 def test_release_snyk_gate_has_no_zlib_exception() -> None:
