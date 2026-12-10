@@ -45,7 +45,8 @@ def test_snyk_python_scan_uses_the_committed_lock_with_supported_cli() -> None:
     assert "uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04" in workflow
     assert "scripts/pylock_to_requirements.py pylock.toml snyk-requirements.txt" in workflow
     assert "python -m pip install --only-binary=:all: -r snyk-requirements.txt" in workflow
-    assert "snyk test --file=snyk-requirements.txt --package-manager=pip" in workflow
+    assert "snyk test --org=djr747 --file=snyk-requirements.txt --package-manager=pip" in workflow
+    assert "--remote-repo-url=${{ github.server_url }}/${{ github.repository }}" in workflow
     assert "uses: snyk/actions/python@" not in workflow
 
 

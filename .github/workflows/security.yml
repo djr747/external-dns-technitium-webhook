@@ -120,7 +120,9 @@ jobs:
           image: external-dns-technitium-webhook:${{ github.sha }}
           command: test
           # The image tag is the scan target. --file adds base image remediation advice.
-          args: --sarif-file-output=snyk-container.sarif --json-file-output=snyk-container.json --severity-threshold=low
+          # --org pins the scan to the djr747 Snyk org (the org the SNYK_TOKEN
+          # belongs to), mirroring the deps scans and kube-oidc-issuer-reflector.
+          args: --org=djr747 --sarif-file-output=snyk-container.sarif --json-file-output=snyk-container.json --severity-threshold=low
 
       - name: Normalize Snyk container SARIF
         if: always()
@@ -331,8 +333,12 @@ jobs:
         uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
 
       # Security gate: HIGH and above findings fail the job.
+      # --org pins the scan to the djr747 Snyk org (the org the SNYK_TOKEN
+      # belongs to). --remote-repo-url ties the scan to the public repo so
+      # Snyk counts it against the Open Source plan instead of Private
+      # manifests (mirrors kube-oidc-issuer-reflector security.yml).
       - name: Run Snyk to check for vulnerabilities
-        run: snyk test --file=snyk-requirements.txt --package-manager=pip --severity-threshold=high --sarif-file-output=snyk-code.sarif
+        run: snyk test --org=djr747 --file=snyk-requirements.txt --package-manager=pip --severity-threshold=high --remote-repo-url=${{ github.server_url }}/${{ github.repository }} --sarif-file-output=snyk-code.sarif
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
@@ -344,7 +350,9 @@ jobs:
 
       - name: Run Snyk monitor (track over time)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: snyk monitor --file=snyk-requirements.txt --package-manager=pip --project-name=${{ github.repository }}
+        # --org and --remote-repo-url mirror the test scan so the monitored
+        # project attributes to the djr747 org and the public repo URL.
+        run: snyk monitor --org=djr747 --file=snyk-requirements.txt --package-manager=pip --project-name=${{ github.repository }} --remote-repo-url=${{ github.server_url }}/${{ github.repository }}
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
