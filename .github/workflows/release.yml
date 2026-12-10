@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - pyproject.toml
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       version:
@@ -14,9 +17,52 @@ on:
         type: string
 
 jobs:
+  # Pre-merge release validation: fail informatively on PRs targeting main
+  # (version, changelog section, tag availability) so a broken release is
+  # caught before it lands on main. Mirrors kube-oidc-issuer-reflector ci.yml.
+  release-readiness:
+    name: Release readiness
+    runs-on: ubuntu-26.04
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Validate release inputs (version, changelog section, tag)
+        run: |
+          VERSION="$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          VERSION="${VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::pyproject.toml version '$VERSION' is not valid SemVer"
+            exit 1
+          fi
+          # Unique, non-empty CHANGELOG section for the version. edtw headings
+          # are '## [vX.Y.Z] - date' (v-prefix). When the changelog-driven
+          # release notes land (plan Step 5.4), switch to the shared extractor.
+          if ! python3 - "$VERSION" <<'PY'
+          import re, sys
+          v = sys.argv[1]
+          text = open("CHANGELOG.md").read()
+          sections = re.findall(r"^## \[v" + re.escape(v) + r"\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+          if len(sections) != 1 or not sections[0].strip():
+              sys.exit(1)
+          PY
+          then
+            echo "::error::CHANGELOG.md has no unique, non-empty section for v$VERSION"
+            exit 1
+          fi
+          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::tag v$VERSION already exists; the release would fail on main"
+            exit 1
+          fi
+          echo "Release inputs valid for v$VERSION: SemVer version, unique non-empty CHANGELOG section, no existing tag." >> "$GITHUB_STEP_SUMMARY"
+
   check-version-changed:
     name: Check if Version Changed
     runs-on: ubuntu-26.04
+    if: github.event_name != 'pull_request'
     permissions:
       contents: read
     outputs:
@@ -296,7 +342,8 @@ jobs:
         with:
           image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
           command: test
-          args: --sarif-file-output=snyk-release-scan.sarif --json-file-output=snyk-release-report.json
+          # --org pins the scan to the djr747 Snyk org (mirrors security.yml).
+          args: --org=djr747 --sarif-file-output=snyk-release-scan.sarif --json-file-output=snyk-release-report.json
 
       - name: Normalize Snyk SARIF
         if: always()
