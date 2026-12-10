@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v2.0.4] - 2026-12-09
+
+### Added
+
+- `release-readiness` job in the Release workflow: validates release inputs on
+  pull requests targeting `main` (SemVer version in `pyproject.toml`, unique
+  non-empty `CHANGELOG.md` section for the version, no pre-existing tag) with
+  `::error::` annotations, so a broken release is caught before it lands on
+  main. Mirrors the kube-oidc-issuer-reflector release-readiness gate.
+
+### Changed
+
+- Snyk scans pinned to the `djr747` organisation (`--org=djr747` on the
+  container, dependency, monitor, and release-time scans) and the dependency
+  test/monitor scans associated with the public repo (`--remote-repo-url`),
+  so scans attribute to the Open Source plan instead of consuming
+  Private-manifest quota.
+
 ## [v2.0.3] - 2026-12-08
 
 ### Changed
