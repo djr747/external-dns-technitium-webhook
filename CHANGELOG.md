@@ -6,11 +6,13 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- `release-readiness` job in the Release workflow: validates release inputs on
-  pull requests targeting `main` (SemVer version in `pyproject.toml`, unique
-  non-empty `CHANGELOG.md` section for the version, no pre-existing tag) with
-  `::error::` annotations, so a broken release is caught before it lands on
-  main. Mirrors the kube-oidc-issuer-reflector release-readiness gate.
+- `release-readiness` job in the CI workflow: on pull requests targeting
+  `main` that change the version, validates the release inputs (SemVer
+  version in `pyproject.toml`, unique non-empty `CHANGELOG.md` section for
+  the version, no pre-existing tag) with `::error::` annotations, so a
+  broken release is caught before it lands on main. Pull requests that do
+  not change the version are not releases and pass through without
+  validation. Mirrors the kube-oidc-issuer-reflector release-readiness gate.
 
 ### Changed
 

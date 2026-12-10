@@ -213,13 +213,26 @@ def test_scheduled_rebuild_is_limited_to_main_or_manual_develop() -> None:
     assert workflow.count(allowed_branches) == 2
 
 
-def test_release_readiness_job_validates_inputs_on_pull_requests() -> None:
+def test_release_readiness_job_validates_version_bump_pull_requests() -> None:
+    ci = WORKFLOW.read_text(encoding="utf-8")
+    assert "  release-readiness:\n" in ci
+    assert "if: github.event_name == 'pull_request' && github.base_ref == 'main'" in ci
+    # Only pull requests that change the version are release candidates; on
+    # main the current version's tag already exists, so validating every pull
+    # request would fail all of them.
+    assert "BASE_REF: ${{ github.base_ref }}" in ci
+    assert 'git fetch --no-tags --quiet origin "$BASE_REF"' in ci
+    assert "BASE_VERSION" in ci
+    assert "not a release pull request, skipping release validation" in ci
+    assert "::error::pyproject.toml version" in ci
+    assert "::error::CHANGELOG.md has no unique, non-empty section" in ci
+    assert "::error::tag v" in ci
+
+
+def test_release_workflow_is_release_only_and_never_runs_on_pull_requests() -> None:
     release = RELEASE_WORKFLOW.read_text(encoding="utf-8")
-    assert "  release-readiness:\n" in release
-    assert "if: github.event_name == 'pull_request' && github.base_ref == 'main'" in release
-    assert "::error::pyproject.toml version" in release
-    assert "::error::CHANGELOG.md has no unique, non-empty section" in release
-    assert "::error::tag v" in release
+    assert "pull_request:" not in release
+    assert "  release-readiness:\n" not in release
     # the release pipeline itself must not run on pull_request events
     assert "if: github.event_name != 'pull_request'" in release
 
