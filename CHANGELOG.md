@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v2.0.5] - 2026-12-22
+
+### Changed
+
+- Bumped `starlette` from 1.10.0 to 1.11.2 with a regenerated `pylock.toml`,
+  resolving the two HIGH Snyk findings failing the nightly dependency gate:
+  SNYK-PYTHON-STARLETTE-24583851 (CVE-2026-155725, HIGH, allocation of resources
+  without limits or throttling via the multipart form `charset` codec, fixed in
+  1.11.0) and SNYK-PYTHON-STARLETTE-24633707 (CVE-2026-156195, HIGH, allocation
+  of resources without limits or throttling via route matching, fixed in 1.11.2).
+  Neither behaviour change affects this webhook: it defines no path-parameter
+  routes and parses no multipart forms.
+- Bumped `fastapi` from 0.165.2 to 0.168.4, `uvicorn[standard]` from 0.56.0 to
+  0.58.0, and `prometheus-client` from 0.26.0 to 0.27.0 (runtime and dev group),
+  with a regenerated `pylock.toml`. The fastapi 0.166-0.168 releases add
+  lifespan/`Annotated`/context-manager dependency support (additive only);
+  uvicorn 0.57 adds an off-by-default `--timeout-lame-duck` flag and 0.58
+  auto-selects `zttp`/`zuvloop` only when installed (neither is present);
+  prometheus-client 0.27 tightens label/histogram validation, which the
+  webhook's metrics already satisfy. `httpx2`, `pydantic`, and `pydantic-settings`
+  were already at their latest releases.
+- Transitive lock refresh: `idna` 3.22, `opentelemetry-api` 1.46.2, `pyyaml`
+  6.0.5.
+
 ## [v2.0.4] - 2026-12-09
 
 ### Added
