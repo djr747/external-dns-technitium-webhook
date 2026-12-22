@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v2.0.5] - 2026-12-22
+
+### Changed
+
+- Bumped `starlette` from 1.10.0 to 1.11.2 with a regenerated `pylock.toml`,
+  resolving the two HIGH Snyk findings failing the nightly dependency gate:
+  SNYK-PYTHON-STARLETTE-24583851 (CVE-2026-155725, HIGH, allocation of resources
+  without limits or throttling via the multipart form `charset` codec, fixed in
+  1.11.0) and SNYK-PYTHON-STARLETTE-24633707 (CVE-2026-156195, HIGH, allocation
+  of resources without limits or throttling via route matching, fixed in 1.11.2).
+  Neither behaviour change affects this webhook: it defines no path-parameter
+  routes and parses no multipart forms.
+- Bumped `fastapi` from 0.165.2 to 0.168.4, `uvicorn[standard]` from 0.56.0 to
+  0.58.0, and `prometheus-client` from 0.26.0 to 0.27.0 (runtime and dev group),
+  with a regenerated `pylock.toml`. The fastapi 0.166-0.168 releases add
+  lifespan/`Annotated`/context-manager dependency support (additive only);
+  uvicorn 0.57 adds an off-by-default `--timeout-lame-duck` flag and 0.58
+  auto-selects `zttp`/`zuvloop` only when installed (neither is present);
+  prometheus-client 0.27 tightens label/histogram validation, which the
+  webhook's metrics already satisfy. `httpx2`, `pydantic`, and `pydantic-settings`
+  were already at their latest releases.
+- Transitive lock refresh: `idna` 3.22, `opentelemetry-api` 1.46.2, `pyyaml`
+  6.0.5.
+- Development tooling: `ruff` from 0.17.6 to 0.17.8, `mypy` from 2.4.1 to
+  2.5.0, and `tox` from 4.67.21 to 4.71.1. These are dev-only pins, not part
+  of the runtime `pylock.toml` export or the shipped image, so the lock and
+  the built artifact are unchanged. The full gate suite (ruff format/check,
+  mypy, pyright, and `tox -e py` with 496 tests at 100% coverage) passes on
+  the new versions.
+- Integration test harness: ExternalDNS controller bumped from v0.23.0 to
+  v0.24.0 via the image-tag override in
+  `tests/integration/helm/external-dns-values.yaml` (chart pin remains 1.22.0),
+  so the webhook integration suite exercises the current controller. The
+  webhook provider contract edtw implements is unchanged between v0.23.0 and
+  v0.24.0.
+
 ## [v2.0.4] - 2026-12-09
 
 ### Added

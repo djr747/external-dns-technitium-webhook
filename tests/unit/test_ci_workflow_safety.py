@@ -134,7 +134,7 @@ def test_integration_runner_exposes_webhook_and_exports_webhook_url() -> None:
     assert 'wait_for_forward "$WEBHOOK_URL/"' in runner
 
 
-def test_external_dns_v023_helm_values_are_explicit_and_supported() -> None:
+def test_external_dns_v024_helm_values_are_explicit_and_supported() -> None:
     expected = [
         "A",
         "AAAA",
@@ -166,7 +166,7 @@ def test_external_dns_v023_helm_values_are_explicit_and_supported() -> None:
         assert "imagePullPolicy:" not in managed_types
 
 
-def test_v023_controller_chart_and_ga_annotations_are_used() -> None:
+def test_v024_controller_chart_and_ga_annotations_are_used() -> None:
     ci = WORKFLOW.read_text(encoding="utf-8")
     integration_path = (
         Path(__file__).parents[2] / "tests" / "integration" / "test_webhook_integration.py"
@@ -174,7 +174,7 @@ def test_v023_controller_chart_and_ga_annotations_are_used() -> None:
     integration = integration_path.read_text(encoding="utf-8")
     assert "external-dns/external-dns --version 1.22.0" in ci
     values = INTEGRATION_HELM_VALUES.read_text(encoding="utf-8")
-    assert "tag: v0.23.0" in values
+    assert "tag: v0.24.0" in values
     assert "external-dns.alpha.kubernetes.io/" not in integration
 
 
