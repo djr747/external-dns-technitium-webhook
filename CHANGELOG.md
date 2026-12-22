@@ -25,6 +25,12 @@ All notable changes to this project will be documented in this file.
   were already at their latest releases.
 - Transitive lock refresh: `idna` 3.22, `opentelemetry-api` 1.46.2, `pyyaml`
   6.0.5.
+- Development tooling: `ruff` from 0.17.6 to 0.17.8, `mypy` from 2.4.1 to
+  2.5.0, and `tox` from 4.67.21 to 4.71.1. These are dev-only pins, not part
+  of the runtime `pylock.toml` export or the shipped image, so the lock and
+  the built artifact are unchanged. The full gate suite (ruff format/check,
+  mypy, pyright, and `tox -e py` with 496 tests at 100% coverage) passes on
+  the new versions.
 
 ## [v2.0.4] - 2026-12-09
 
