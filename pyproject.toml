@@ -29,8 +29,8 @@ dependencies = [
     # Bumped to releases that declare support for modern Python (>=3.8) and
     # are known to be compatible with CPython 3.14 when no upper bound
     # is present in their metadata.
-    "fastapi==0.165.2",
-    "uvicorn[standard]==0.56.0",
+    "fastapi==0.168.1",
+    "uvicorn[standard]==0.57.0",
     "httpx2==2.18.1",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
