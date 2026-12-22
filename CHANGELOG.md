@@ -31,6 +31,12 @@ All notable changes to this project will be documented in this file.
   the built artifact are unchanged. The full gate suite (ruff format/check,
   mypy, pyright, and `tox -e py` with 496 tests at 100% coverage) passes on
   the new versions.
+- Integration test harness: ExternalDNS controller bumped from v0.23.0 to
+  v0.24.0 via the image-tag override in
+  `tests/integration/helm/external-dns-values.yaml` (chart pin remains 1.22.0),
+  so the webhook integration suite exercises the current controller. The
+  webhook provider contract edtw implements is unchanged between v0.23.0 and
+  v0.24.0.
 
 ## [v2.0.4] - 2026-12-09
 
