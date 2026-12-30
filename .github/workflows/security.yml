@@ -65,7 +65,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           queries: security-extended,security-and-quality
@@ -82,7 +82,7 @@ jobs:
           python -m pip install --only-binary=:all: '.[dev]'
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: "/language:${{matrix.language}}"
 
@@ -234,7 +234,7 @@ jobs:
 
       - name: Run pip-audit for CVE scanning
         run: |
-          pip install pip-audit
+          pip install 'pip-audit==2.10.1'
           pip-audit --desc --format json --output pip-audit-report.json || true
           pip-audit --desc --format markdown --output pip-audit-report.md || true
 
@@ -277,7 +277,7 @@ jobs:
           python -m pip install --upgrade pip
           # Install a pinned Bandit version and Semgrep. Use the same Bandit
           # version we validate locally (compatible with Python 3.14).
-          pip install 'bandit[toml]==1.8.6' 'semgrep==1.180.0'
+          pip install 'bandit[toml]==1.9.4' 'semgrep==1.190.0'
 
       - name: Run Bandit security linter
         run: |
@@ -343,7 +343,7 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       - name: Upload Snyk results to GitHub Security
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always() && hashFiles('snyk-code.sarif') != ''
         with:
           sarif_file: snyk-code.sarif

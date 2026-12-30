@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v2.0.6] - 2026-12-30
+
+### Fixed
+
+- Bumped `httpx2` from 2.18.1 to 2.18.4 (and `httpcore2` from 2.18.1 to
+  2.18.4) with a regenerated `pylock.toml`, resolving the two HIGH Snyk
+  findings that failed the nightly dependency gate:
+  SNYK-PYTHON-HTTPX2-24783607 (CVE-2026-147464, fixed in 2.18.2) and
+  SNYK-PYTHON-HTTPX2-24783671 (CVE-2026-157059, fixed in 2.18.2). The
+  2.18.4 release also includes the fix for CVE-2026-161138
+  (GHSA-7px4-cqxm-cg2p), so the upgrade goes beyond Snyk's minimum fix.
+
+### Changed
+
+- Bumped `fastapi` from 0.168.4 to 0.170.4 and refreshed the runtime lock's
+  transitive pins: `annotated-types` 0.9.0, `anyio` 4.17.0, and
+  `python-dotenv` 1.2.5.
+- Development tooling: `coverage` from 7.18.0 to 7.18.1 and `multidict` from
+  7.2.1 to 7.3.0.
+- Security tooling: `bandit[toml]` from 1.8.6 to 1.9.4 and `semgrep` from
+  1.180.0 to 1.190.0 in both CI and `make security`. Pinned `pip-audit` to
+  2.10.1 in the security workflow; its report-only behavior is unchanged.
+- CI/release action pins: CodeQL from 4.39.5 to 4.39.7, SonarQube Scan from
+  8.5.1 to 9.0.0, Codecov from 7.1.1 to 7.2.0, and
+  `softprops/action-gh-release` from 3.0.5 to 3.1.1. The release action now
+  receives the existing GitHub token through its `token` input for v3.1.1
+  compatibility.
+
 ## [v2.0.5] - 2026-12-22
 
 ### Changed

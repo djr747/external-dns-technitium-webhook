@@ -28,7 +28,7 @@ To add or update a dependency:
 
 ```bash
 # 1. Edit the pins in pyproject.toml, then:
-uv lock
+uv lock --upgrade
 uv export --format pylock.toml --no-emit-project > pylock.toml
 
 # 2. Commit pyproject.toml and pylock.toml together.
@@ -376,22 +376,19 @@ Update these files when making changes:
 
 ## Release Process
 
-Releases follow semantic versioning:
+Releases follow semantic versioning. Prepare the version and changelog on
+`develop`, regenerate `pylock.toml` for runtime dependency changes, and push
+`develop`. Then open a pull request from `develop` to `main` titled
+`release: vX.Y.Z`. After review and approval, merging that PR pushes the version
+change to `main` and triggers `release.yml`.
 
-```bash
-# Create annotated tag
-git tag -a v1.2.3 -m "Release version 1.2.3"
+The release workflow will:
 
-# Push tag (triggers release workflow)
-git push origin v1.2.3
-```
-
-Release workflow will:
-
+- Create the version tag and GitHub Release
 - Build multi-platform images
 - Sign with Cosign
-- Generate SBOM
-- Create GitHub Release with changelog
+- Generate and upload the SBOM
+- Run the release security gate
 
 ## Troubleshooting Development
 

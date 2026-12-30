@@ -52,7 +52,8 @@ Core CI/CD runs on GitHub's built-in features plus a small set of repository sec
 - **GITHUB_TOKEN** - Automatically provided by GitHub Actions
   - Used for container registry push (`ghcr.io/${{ github.repository }}`)
   - Used for CodeQL analysis and SARIF upload
-  - Scope: `packages: write`, `security-events: write`, `contents: read`
+  - Passed to `softprops/action-gh-release` through its `token` input for release creation
+  - Permissions are job-specific: review each job's `permissions` block. Release creation uses `contents: write` and `attestations: write`; container publishing uses `packages: write` and `id-token: write`; CodeQL/SARIF uploads use `security-events: write`
 
 ### Optional Enhancements
 
@@ -80,8 +81,8 @@ make security   # Semgrep code scan
 
 When adding new workflows or modifying existing ones:
 
-1. Create feature branch and PR
+1. Commit directly to `develop`
 2. Verify all workflow runs complete successfully
 3. Document any new secrets or configuration
 4. Update this file with workflow changes
-5. Merge to `develop` first, then promote to `main`
+5. For versioned changes, open a `develop` → `main` release PR and merge only with approval
