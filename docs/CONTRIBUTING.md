@@ -133,36 +133,47 @@ Releases are automatically created when the version in `pyproject.toml` changes 
 
 ### Creating a Release
 
-1. **Update `pyproject.toml`** - Bump the version field:
+1. **Update `pyproject.toml`** - Bump the version field on `develop`:
 
    ```toml
-   version = "0.2.1"  # Update this
+   version = "2.0.6"  # Update this
    ```
 
 2. **Update `CHANGELOG.md`** - Add entry for the new version:
 
    ```markdown
-   ## [0.2.1] - 2025-11-02
-   
-   ### Fixed
-   - Fixed logging format issue
-   
+   ## [v2.0.6] - YYYY-MM-DD
+
    ### Changed
    - Updated dependencies
    ```
 
-3. **Create & Merge PR** - Include the version bump and changelog:
-   - PR title: "release: v0.2.1"
-   - Ensure all tests pass
-   - Merge to main
+3. **Commit and push to `develop`** - Include the version bump, regenerated lockfile when required, and changelog:
 
-4. **Automated Release** - Two workflows handle the rest:
-   - **auto-tag-on-main**: Detects version change, creates git tag
-   - **release**: Publishes artifacts and release notes
+   ```bash
+   git add pyproject.toml pylock.toml CHANGELOG.md
+   git commit -m "release: prepare v2.0.6 - dependency updates"
+   git push origin develop
+   ```
+
+4. **Create and merge the release PR** - Open a pull request from `develop` to `main`:
+   - PR title: "release: v2.0.6"
+   - Ensure all tests and security checks pass
+   - Merge only with the requested review and approval
+
+5. **Automated Release** - The single `release` workflow handles the rest:
+   - Detects the version change on the push to `main`
+   - Creates the git tag and GitHub release
+   - Publishes artifacts, SBOM, security reports, and container images
 
 ### Dependabot Releases
 
-When Dependabot merges a dependency update PR, it may bump the patch version in `pyproject.toml`. This automatically triggers a patch release - this is expected and desired for security updates.
+Dependabot pip PRs target `develop` and only edit `pyproject.toml`; they do not
+regenerate `pylock.toml`. Treat them as proposals and consolidate the intended
+updates into one commit on `develop` with the lockfile, required patch version,
+and changelog. GitHub Actions and Docker Dependabot PRs may target `main`, but
+`main` receives changes only through the reviewed `develop` → `main` release
+flow.
 
 ## License
 

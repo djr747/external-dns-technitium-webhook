@@ -287,30 +287,24 @@ Supported properties: `comment`, `expiryTtl`, `disabled`, `createPtrZone` (see h
 - **API compatibility**: Maintain backward compatibility with ExternalDNS protocol
 
 ### Release Process (Version-Driven Automation)
-The project uses **version-driven releases** controlled entirely through `pyproject.toml`:
+The project uses **version-driven releases** controlled through `pyproject.toml`:
 
 **Release Workflow:**
-1. **Before PR**: Update `version = "X.Y.Z"` in `pyproject.toml` (follow semantic versioning)
-2. **Update CHANGELOG.md**: Add entry under new version with all changes
-3. **PR & Merge**: Create PR, pass all tests, merge to main
-4. **Auto-Tag Workflow** (auto-tag-on-main.yml): Automatically detects `pyproject.toml` change on main:
-   - Extracts version from `pyproject.toml`
-   - Creates git tag `vX.Y.Z`
-   - Creates draft GitHub Release with basic info
-5. **Release Workflow** (release.yml): Triggers on release publication:
-   - Builds Docker image
-   - Publishes to registry
-   - Updates release notes with artifacts
+1. **Prepare on `develop`**: Update `version = "X.Y.Z"` in `pyproject.toml`, add
+   the corresponding `CHANGELOG.md` entry, and regenerate `pylock.toml` for
+   runtime dependency changes.
+2. **Push `develop`**: Commit directly to the development branch and push it.
+3. **Open the release PR**: Create a `develop` → `main` PR titled
+   `release: vX.Y.Z` and pass all checks.
+4. **Merge with approval**: The push to `main` triggers `release.yml`, which
+   detects the version change, creates the tag and GitHub release, and publishes
+   the container image and security artifacts.
 
 **Dependabot Integration:**
-When Dependabot creates PRs to update dependencies, merging them will also trigger releases (patch version bump in PR description). This is expected behavior and enables automated security updates.
-
-**Key Points:**
-- **Single source of truth**: `pyproject.toml` version field
-- **No manual tag creation**: Automation handles it
-- **Version bump in PR**: Makes release intent clear during review
-- **CHANGELOG first**: Always document changes before release
-- **For every release**: Remember to update `pyproject.toml` version AND `CHANGELOG.md`
+Pip Dependabot PRs target `develop` but do not regenerate `pylock.toml`; consolidate
+them into a reviewed commit with the lockfile and release metadata. Actions and
+Docker Dependabot PRs may target `main`, but `main` still receives changes only
+through the release PR.
 
 ### Development Workflow
 - **GitHub Issues**: Track bugs and features using issue templates
@@ -339,35 +333,29 @@ When Dependabot creates PRs to update dependencies, merging them will also trigg
 
 ## Release Workflow (CRITICAL - Read docs/RELEASE.md)
 
-**ONLY production dependency updates trigger releases.** The workflow is:
+A version change in `pyproject.toml` triggers releases. Prepare all changes on
+`develop`, then open a `develop` → `main` release PR titled `release: vX.Y.Z`.
+Merge only with review and approval; the resulting push to `main` triggers
+`release.yml`.
 
-### Production Dependencies (fastapi, uvicorn, httpx, pydantic)
-1. **Dependabot creates PR on `develop` branch** (NOT main)
-2. **Review and merge to develop**
-3. **Manually bump version in pyproject.toml** (e.g., 0.2.8 → 0.2.9)
-4. **Update CHANGELOG.md** with dependency and version changes
-5. **Commit**: `git commit -m "deps: bump fastapi to 0.121.0 + release v0.2.9"`
-6. **Create PR**: develop → main
-7. **Merge to main** → **Triggers release.yml**
-8. **Release pipeline runs automatically:**
-   - `check-version-changed` detects `version =` line changed ✅
-   - `create-git-tag` creates `vX.Y.Z` git tag
-   - `create-release` creates GitHub release
-   - `build-and-publish-container` builds multi-arch Docker image
-   - Uploads SBOM, security scans, signs container
+### Production Dependencies
+1. Consolidate Dependabot proposals into one commit on `develop` with the
+   regenerated `pylock.toml`, required patch version, and changelog.
+2. Push `develop`, open the release PR, and pass all checks.
+3. Merge the PR with approval to create the tag, GitHub release, container image,
+   SBOM, security reports, and signature.
 
-### Development Dependencies (pytest, ruff, mypy, semgrep, etc.)
-1. **Dependabot creates PR on `main` branch** automatically
-2. **Merge directly to main** - no version bump needed
-3. **Release is skipped** (version-changed detection catches this)
-4. **No git tag, no release, no container build**
+### Development Dependencies
+Development-only updates land on `develop` and do not create a release until a
+version change reaches `main` through the release PR.
 
 ### Key Points
-- **Never manually merge production deps to main** - always go through develop + version bump first
-- **Version bump in pyproject.toml is the ONLY trigger** for releases
-- **CHANGELOG.md must be updated** with every release
-- **Dev-only updates never create releases** - version detection prevents this
-- **If PR targets wrong branch**, close it and follow the proper workflow above
+- Commit directly to `develop`; never push release commits directly to `main`.
+- `pyproject.toml` is the version source of truth; the workflow creates tags.
+- Update `CHANGELOG.md` with every release and regenerate the lockfile for
+  runtime dependency changes.
+- Actions and Docker Dependabot PRs may target `main`, but `main` still receives
+  changes only through the reviewed release flow.
 
 **See `docs/RELEASE.md` for complete detailed workflow.**
 

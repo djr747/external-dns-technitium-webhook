@@ -14,38 +14,39 @@ When ready to release:
 
 ```bash
 # 1. Update pyproject.toml version
-# Current: version = "0.2.8"
-# Change to: version = "0.2.9"
+# Current: version = "2.0.5"
+# Change to: version = "2.0.6"
 
 # 2. Update CHANGELOG.md with entry for new version
 # Add section like:
-# ## [0.2.9] - 2025-11-03
-# ### Dependencies
-# - Bump fastapi from 0.120.4 to 0.121.0
+# ## [v2.0.6] - YYYY-MM-DD
+# ### Changed
+# - Bump fastapi from 0.168.4 to 0.170.4
 
-# 3. Commit both changes
-git add pyproject.toml CHANGELOG.md
-git commit -m "release: v0.2.9 - fastapi update"
+# 3. Commit pyproject.toml, pylock.toml, and CHANGELOG.md together
+git add pyproject.toml pylock.toml CHANGELOG.md
+git commit -m "release: prepare v2.0.6 - dependency updates"
 ```
 
 ### Step 2: Create Pull Request
 
-Create a pull request to merge your changes to the `main` branch:
+Commit directly to `develop`, push it, and create a release pull request from
+`develop` to `main`:
 
 ```bash
-git push origin your-branch
-gh pr create --base main --head your-branch \
-  --title "release: v0.2.9" \
-  --body "Release version 0.2.9 with fastapi update"
+git push origin develop
+gh pr create --base main --head develop \
+  --title "release: v2.0.6" \
+  --body "Release version 2.0.6 with dependency updates"
 ```
 
 ### Step 3: Merge and Watch Release Pipeline
 
-When you **merge to main**, the release workflow automatically:
+When you **merge the `develop` → `main` release PR**, the release workflow automatically:
 
 1. **check-version-changed**: Detects that `version =` line changed ✅
 2. **validate-version**: Extracts version from pyproject.toml
-3. **create-git-tag**: Creates git tag `v0.2.9` and pushes
+3. **create-git-tag**: Creates git tag `v2.0.6` and pushes
 4. **create-release**: Creates GitHub Release with auto-generated notes
 5. **build-and-publish-container**:
    - Builds multi-arch Docker image (linux/amd64, linux/arm64)
@@ -68,15 +69,11 @@ gh run list --workflow=release.yml --limit=1
 
 ### Production Dependencies (fastapi, uvicorn, httpx, pydantic)
 
-When Dependabot creates a PR for production dependencies:
-
-1. **Review the PR** for compatibility and test it
-2. **Merge to main** (Dependabot typically targets main)
-3. **The version detection will skip release** (no version change)
-4. **Manually bump version** if you want to release:
-   - Update `pyproject.toml` version
-   - Update `CHANGELOG.md`
-   - Commit and push to trigger release
+Dependabot pip PRs target `develop`, but they only edit `pyproject.toml` and
+cannot regenerate `pylock.toml`. Treat them as proposals and consolidate the
+intended updates into one commit on `develop` with the regenerated lockfile,
+required patch version, and changelog. Then open the `develop` → `main` release
+PR.
 
 ### Development Dependencies (pytest, ruff, mypy)
 
@@ -85,17 +82,10 @@ environment because its OpenTelemetry constraint conflicts with newer FastAPI
 releases. CI runs it in the isolated security workflow, and `make security`
 uses the pinned version through `uvx`.
 
-When dev/test dependencies update:
-
-1. **Dependabot creates PR on `main` branch** automatically
-2. **Merge directly to main** - no manual steps needed
-3. **Version detection catches it**:
-   - Checks if `version =` line changed
-   - It didn't (only dependencies changed)
-   - **Release is skipped automatically** ✅
-4. **No git tag, no release, no container build**
-
-This is the desired behavior - dev dependency changes don't trigger releases.
+Development-only updates land on `develop`. They do not require a runtime
+lockfile change when the exported runtime lock is unchanged, and they do not
+create a release until a version change reaches `main` through the release PR.
+Include them in the next release's changelog and run the full local gates.
 
 ## Troubleshooting
 
@@ -128,10 +118,9 @@ This is the desired behavior - dev dependency changes don't trigger releases.
 
 **Solution:**
 
-1. Create a new commit on main bumping the version
-2. Push to main
-3. Release workflow will detect the version change and trigger
-4. No need to revert - just fix forward
+1. Commit the version and changelog changes on `develop`
+2. Push `develop` and open or update the `develop` → `main` release PR
+3. Merge that PR with approval; do not push a version bump directly to `main`
 
 ## Important Files
 
@@ -146,16 +135,16 @@ This is the desired behavior - dev dependency changes don't trigger releases.
 
 Use [Semantic Versioning](https://semver.org/):
 
-- **MAJOR** (e.g., 1.0.0): Breaking changes
-- **MINOR** (e.g., 0.2.0): New features, backward compatible
-- **PATCH** (e.g., 0.2.9): Bug fixes, dependency updates
+- **MAJOR** (e.g., 3.0.0): Breaking changes
+- **MINOR** (e.g., 2.1.0): New features, backward compatible
+- **PATCH** (e.g., 2.0.6): Bug fixes, dependency updates
 
 **Example progression:**
 
-- 0.2.8 (last release)
-- 0.2.9 (fastapi dependency bump)
-- 0.3.0 (new feature added)
-- 1.0.0 (breaking changes)
+- 2.0.5 (last release)
+- 2.0.6 (dependency and security updates)
+- 2.1.0 (new feature added)
+- 3.0.0 (breaking changes)
 
 ## Release Automation Details
 
@@ -181,7 +170,7 @@ The scheduled security rebuild later refreshes the mutable `latest` and `latest-
    - JSON and SARIF reports: Available in the release workflow artifacts.
 
 4. **GitHub Release**
-   - Auto-generated from CHANGELOG.md
+   - Release notes generated by the release workflow from commit history
    - Includes container image artifact references
    - SBOM attached
 
@@ -221,7 +210,8 @@ The release workflow requires:
 ## FAQs
 
 **Q: How do I trigger a release?**
-A: Update the `version =` line in `pyproject.toml` and merge to main. The release workflow detects the change and runs automatically.
+A: Prepare the version and changelog on `develop`, open a `develop` → `main`
+release PR, and merge it after approval. The push to `main` triggers the workflow.
 
 **Q: What if a dev dependency has a critical security fix?**
 A: Dev dependency updates don't trigger releases (version detection skips them). The fix will be included in your next production release.
@@ -230,7 +220,8 @@ A: Dev dependency updates don't trigger releases (version detection skips them).
 A: Releases are immutable in this setup. Create a new patch release fixing the issue instead.
 
 **Q: Can multiple people work on releases simultaneously?**
-A: Yes - each person creates PRs to main. Merge conflicts are handled by git. Only one release workflow runs at a time per merge.
+A: All release preparation lands on `develop`. Coordinate version numbers and
+changelog edits there, then use one reviewed `develop` → `main` release PR.
 
 **Q: What's in the SBOM?**
 A: All Python dependencies (from pyproject.toml requirements). Useful for compliance, license tracking, and security audits.
